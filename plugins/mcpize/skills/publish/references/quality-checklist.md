@@ -1,6 +1,6 @@
 # Server Quality Checklist
 
-Mirror of `server-quality.ts` — the same checks the MCPize dashboard uses to evaluate listing completeness.
+Use these checks for listing completeness. Confirm actual status in the dashboard. Marketplace visibility may also depend on the account listing allowance, grade and usefulness review. A functioning direct URL alone does not establish a public listing.
 
 ## Scoring
 

@@ -1,6 +1,6 @@
 # MCPize: MCP Server Landscape & Monetization Guide
 
-> Reference data for the MCPize skill suite (https://mcpize.com)
+> Historical examples and hypotheses. Verify current provider pricing, availability, market size and usage limits before recommending a service. See the skill for supported pricing features.
 
 ## Table of Contents
 1. [Data Strategy Types](#data-strategy)
@@ -32,7 +32,7 @@ These servers generate value through algorithms, math, and domain logic. No exte
 - Legal/compliance checkers (contract clause analyzers, GDPR compliance validators)
 
 **Why these work:**
-- Zero API cost = 100% margin
+- Zero API cost can still leave hosting, maintenance and distribution costs.
 - No rate limits, no downtime from external services
 - Moat is in domain expertise, not data access
 - Can work offline / locally
@@ -265,7 +265,7 @@ Combine computation with minimal data. The data is free/easy to get, but the VAL
 
 ### Why MCPize for Distribution
 
-- Best revenue share in the market (80% to developer)
+- 80% developer share on standard subscriptions before costs
 - Built-in hosting infrastructure
 - Stripe integration for payments
 - Growing marketplace with developer-focused audience

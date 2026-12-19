@@ -1,7 +1,7 @@
 {
   "name": "@mcpize/skills",
-  "version": "1.0.0",
-  "description": "MCPize Suite — universal skills for discovering, building, and publishing MCP servers across Claude Code, Cursor, Copilot, and 40+ AI agents",
+  "version": "1.1.0",
+  "description": "Plan, build, test and publish MCP servers with MCPize, including Poll and ChatGPT Webhooks.",
   "license": "MIT",
   "author": {
     "name": "MCPize",
@@ -14,7 +14,7 @@
   },
   "homepage": "https://mcpize.com",
   "files": [
-    "skills/",
+    "plugins/mcpize/",
     ".claude-plugin/",
     ".skills"
   ],
@@ -29,5 +29,8 @@
     "cursor",
     "copilot",
     "marketplace"
-  ]
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
 }

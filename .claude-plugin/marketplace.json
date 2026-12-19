@@ -7,10 +7,11 @@
   "plugins": [
     {
       "name": "mcpize",
-      "description": "MCPize Suite — from idea to published MCP server. Discover ideas, build production-ready servers, publish to marketplace.",
+      "description": "Plan, build, test and publish MCP servers with MCPize, including Poll and ChatGPT Webhooks.",
       "source": "./plugins/mcpize",
       "category": "development",
-      "homepage": "https://mcpize.com"
+      "homepage": "https://mcpize.com",
+      "version": "1.1.0"
     }
   ]
 }

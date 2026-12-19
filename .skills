@@ -1,7 +1,7 @@
 name: mcpize
-version: 1.0.0
+version: 1.1.0
 description: "MCPize Suite — from idea to published MCP server"
 skills:
-  - skills/idea
-  - skills/build
-  - skills/publish
+  - plugins/mcpize/skills/idea
+  - plugins/mcpize/skills/build
+  - plugins/mcpize/skills/publish

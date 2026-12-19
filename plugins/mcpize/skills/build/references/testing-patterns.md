@@ -1,180 +1,21 @@
-# Testing Patterns for MCP Servers
+# Verify the generated project
 
-Two kinds of tests: unit tests for tool logic, and a protocol smoke test to verify the server speaks MCP correctly.
+Use the project's scripts and lockfile. Start in the generated directory, with no production credentials. Replace example tool names with the server's real operations.
 
-> **Python note**: The template already ships with `tests/test_tools.py` and `tests/conftest.py` — update them with tests for your actual tools instead of creating from scratch.
+| Project | Build and automated checks |
+|---|---|
+| TypeScript | `npm ci`, `npm test`, `npm run build` |
+| Node webhook clock | `npm ci`, `npm test` |
+| Python default or OpenAPI | `uv sync --frozen`, `uv run --frozen pytest` |
+| Python Poll | `uv sync --frozen`, `uv run --frozen python -m unittest discover -s tests -v` |
 
-## MCP Protocol Smoke Test (test-mcp.sh)
+## HTTP and client verification
 
-This is the most important test — it verifies your server actually works as an MCP server. Generate this for every project.
-
-> **Important**: All curl calls to `/mcp` must include `-H "Accept: application/json, text/event-stream"`. The MCP SDK's Streamable HTTP transport validates this header and returns 406 Not Acceptable without it.
-
-```bash
-#!/bin/bash
-# MCP Protocol Smoke Test
-# Usage: Start your server first, then run: bash test-mcp.sh
-
-BASE_URL="${MCP_URL:-http://localhost:3000}"
-MCP_ENDPOINT="$BASE_URL/mcp"
-HEALTH_ENDPOINT="$BASE_URL/health"
-PASSED=0
-FAILED=0
-
-# Colors
-GREEN='\033[0;32m'
-RED='\033[0;31m'
-NC='\033[0m'
-
-pass() { echo -e "${GREEN}PASS${NC} $1"; PASSED=$((PASSED + 1)); }
-fail() { echo -e "${RED}FAIL${NC} $1: $2"; FAILED=$((FAILED + 1)); }
-
-echo "Testing MCP server at $BASE_URL"
-echo "================================"
-
-# 1. Health check
-echo ""
-echo "--- Health Check ---"
-HEALTH=$(curl -sf "$HEALTH_ENDPOINT" 2>/dev/null) || true
-if echo "$HEALTH" | grep -q "healthy"; then
-  pass "GET /health returns healthy"
-else
-  fail "GET /health" "Expected 'healthy' in response, got: $HEALTH"
-fi
-
-# 2. Initialize handshake
-echo ""
-echo "--- MCP Initialize ---"
-INIT_RESPONSE=$(curl -sf -X POST "$MCP_ENDPOINT" \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json, text/event-stream" \
-  -d '{
-    "jsonrpc": "2.0",
-    "id": 1,
-    "method": "initialize",
-    "params": {
-      "protocolVersion": "2025-03-26",
-      "capabilities": {},
-      "clientInfo": { "name": "smoke-test", "version": "1.0" }
-    }
-  }' 2>/dev/null) || true
-
-if echo "$INIT_RESPONSE" | grep -q '"result"'; then
-  pass "initialize returns result"
-else
-  fail "initialize" "No 'result' in response: $INIT_RESPONSE"
-fi
-
-# 3. List tools
-echo ""
-echo "--- List Tools ---"
-TOOLS_RESPONSE=$(curl -sf -X POST "$MCP_ENDPOINT" \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json, text/event-stream" \
-  -d '{
-    "jsonrpc": "2.0",
-    "id": 2,
-    "method": "tools/list",
-    "params": {}
-  }' 2>/dev/null) || true
-
-if echo "$TOOLS_RESPONSE" | grep -q '"tools"'; then
-  pass "tools/list returns tools array"
-  # Count tools
-  TOOL_COUNT=$(echo "$TOOLS_RESPONSE" | python3 -c "import sys,json; print(len(json.load(sys.stdin)['result']['tools']))" 2>/dev/null || echo "?")
-  echo "     Found $TOOL_COUNT tool(s)"
-else
-  fail "tools/list" "No 'tools' in response: $TOOLS_RESPONSE"
-fi
-
-# 4. Check specific tools exist
-# CUSTOMIZE: Replace these with your actual tool names from the brief
-EXPECTED_TOOLS=("hello" "echo")
-for TOOL in "${EXPECTED_TOOLS[@]}"; do
-  if echo "$TOOLS_RESPONSE" | grep -q "\"$TOOL\""; then
-    pass "Tool '$TOOL' is registered"
-  else
-    fail "Tool '$TOOL'" "Not found in tools/list response"
-  fi
-done
-
-# 5. Call a tool
-# CUSTOMIZE: Replace with a real tool call from your brief
-echo ""
-echo "--- Call Tool ---"
-CALL_RESPONSE=$(curl -sf -X POST "$MCP_ENDPOINT" \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json, text/event-stream" \
-  -d '{
-    "jsonrpc": "2.0",
-    "id": 3,
-    "method": "tools/call",
-    "params": {
-      "name": "hello",
-      "arguments": { "name": "Test" }
-    }
-  }' 2>/dev/null) || true
-
-if echo "$CALL_RESPONSE" | grep -q '"content"'; then
-  pass "tools/call returns content"
-else
-  fail "tools/call" "No 'content' in response: $CALL_RESPONSE"
-fi
-
-# 6. Ping (MCP health check)
-echo ""
-echo "--- Ping ---"
-PING_RESPONSE=$(curl -sf -X POST "$MCP_ENDPOINT" \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json, text/event-stream" \
-  -d '{
-    "jsonrpc": "2.0",
-    "id": 4,
-    "method": "ping",
-    "params": {}
-  }' 2>/dev/null) || true
-
-if echo "$PING_RESPONSE" | grep -q '"result"'; then
-  pass "ping returns result"
-else
-  fail "ping" "No 'result' in response: $PING_RESPONSE"
-fi
-
-# Summary
-echo ""
-echo "================================"
-echo -e "Results: ${GREEN}$PASSED passed${NC}, ${RED}$FAILED failed${NC}"
-
-if [ $FAILED -gt 0 ]; then
-  exit 1
-fi
-```
-
-### How to customize the test
-
-Replace these parts for each project:
-1. **`EXPECTED_TOOLS`** — list all tool names from the brief's MVP Scope
-2. **Tool call example** — change the `tools/call` section to call one of your actual tools with realistic arguments from the brief
-3. **Add more tool calls** — copy the `tools/call` block for each MVP tool
-
-### Running the test
-
-```bash
-# Start the server first
-npm run dev &   # or: mcpize dev &
-sleep 3         # Wait for it to start
-
-# Run the test
-bash test-mcp.sh
-
-# Clean up
-kill %1
-```
-
-Or if the server is already running:
-```bash
-MCP_URL=http://localhost:3000 bash test-mcp.sh
-```
+1. Start the server in a separate terminal with `mcpize dev` or the template's start command. Use the actual host, path and port it prints. Check `GET /health`. Keep the test local.
+2. Run `npm run test:smoke` where supplied, with the same PORT as the running server. For Events, `mcpize dev --events` (CLI 1.4+) checks discovery without sending any events. See [events.md](events.md).
+3. For old clients test `initialize`, `notifications/initialized`, `tools/list` and `tools/call`. For modern clients use SDK negotiation via `server/discover` with the protocol metadata it expects. Check the returned protocol and actual tool content. An HTTP 200 can contain a protocol error or a failed tool.
+4. Test valid data, missing fields, bounds, upstream 401, 429 and timeout, an absent principal, and two interleaved users. Verify no cross-user caching, signing data, charges or sensitive logs. Reject duplicate writes safely.
+5. For a live test use authorized operations and synthetic data. Label mock, local and production evidence separately. Clean up the specific subscription and processes you created. Record unresolved conditions.
 
 ## TypeScript Unit Tests (vitest)
 

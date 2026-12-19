@@ -42,14 +42,14 @@ configSchema:
 | `version` | Yes | `1` | Always `1` |
 | `name` | No | string | Server name (auto-detected from package.json if omitted) |
 | `description` | No | string | Short description of what the server does |
-| `runtime` | Yes | enum | `typescript`, `python`, `php`, or `container` |
-| `entry` | Yes | string | Main source file path (e.g., `src/index.ts`) |
+| `runtime` | Yes | enum | `typescript`, `python` or `container` for new projects |
+| `entry` | Runtime-dependent | string | Main source file path (e.g., `src/index.ts`) |
 
 ### Build
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `build.install` | Yes | Dependency install command (e.g., `npm ci`, `uv sync --frozen --no-dev`) |
+| `build.install` | Runtime-dependent | Dependency install command (e.g., `npm ci`, `uv sync --frozen --no-dev`) |
 | `build.command` | No | Build/compile command (e.g., `npm run build`). Not needed if no build step. |
 | `build.dockerfile` | No | Path to Dockerfile (only for `runtime: container`) |
 
@@ -58,7 +58,7 @@ configSchema:
 | Field | Required | Description |
 |-------|----------|-------------|
 | `startCommand.type` | Yes | **Always use `http`** for MCPize. Options: `http`, `sse`, `stdio` |
-| `startCommand.command` | Yes | How to start the server (e.g., `node dist/index.js`) |
+| `startCommand.command` | Runtime-dependent | How to start the server (e.g., `node dist/index.js`) |
 | `startCommand.args` | No | Extra CLI arguments as array |
 
 **Important**: Always use `type: http` (Streamable HTTP). This is the modern MCP transport and the only one recommended for MCPize Cloud deployment.
@@ -70,7 +70,7 @@ configSchema:
   source: code   # MCPize auto-discovers tools from your server
 ```
 
-Always include this — it tells MCPize to auto-detect your tools, resources, and prompts after deployment.
+Keep the generated configuration. Container projects can delegate install and start to the Dockerfile.
 
 ## Secrets (Publisher-Owned)
 
@@ -89,7 +89,7 @@ secrets:
     description: Optional analytics API key
 ```
 
-Set them via CLI: `mcpize secrets set OPENAI_API_KEY sk-xxx`
+After checking the linked server, use `mcpize secrets set OPENAI_API_KEY` interactively. Keep the value out of chat and shell history.
 
 In your code, read with `process.env.OPENAI_API_KEY` (TS) or `os.getenv("OPENAI_API_KEY")` (Python).
 
@@ -128,7 +128,7 @@ credentials:
 credentials_mode: per_user
 ```
 
-**Supported OAuth providers:** `github`, `google`, `slack`, `figma`, `facebook`, `shopify`, `hubspot`, `linear`, `notion`, `atlassian`, `discord`, `dropbox`, `spotify` (50+ total)
+Verify provider availability and scopes in the dashboard. Request the minimum scopes needed for the chosen operation.
 
 **Multi-provider example** (server needs both GitHub and Figma):
 ```yaml
@@ -223,15 +223,7 @@ The MCPize gateway adds these headers to every authenticated request it forwards
 - **HTTP only.** This needs `startCommand.type: http`. STDIO servers don't see HTTP headers.
 - Hosted servers with `credentials_mode: per_user` deployed before November 21, 2026 need one `mcpize deploy` to start getting these headers.
 
-TypeScript (`@modelcontextprotocol/sdk`, header names are lowercase):
-```typescript
-server.registerTool("my_tool", { inputSchema: {} }, async (_args, extra) => {
-  const userId = extra.requestInfo?.headers["x-mcpize-user-id"] as string | undefined;
-  if (!userId) return { content: [{ type: "text", text: "Sign in to MCPize to use this tool." }], isError: true };
-  // key per-user state on userId
-  return { content: [{ type: "text", text: `Hi ${userId}` }] };
-});
-```
+For TypeScript SDK v2, follow the per-request middleware in [the billing template](https://github.com/mcpize/templates/tree/main/typescript/billing-events). Capture identity at the trusted HTTP boundary and pass it only into the current request. Never return the raw ID to a tool caller.
 
 Python (FastMCP, returns `{}` outside an HTTP request):
 ```python
@@ -242,5 +234,5 @@ def my_tool() -> dict:
     user_id = get_http_headers().get("x-mcpize-user-id")
     if not user_id:
         return {"error": "Sign in to MCPize to use this tool."}
-    return {"user": user_id}  # key per-user state on user_id
+    return {"authenticated": True}  # use user_id internally to partition state
 ```

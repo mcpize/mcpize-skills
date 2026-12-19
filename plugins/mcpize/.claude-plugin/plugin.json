@@ -1,8 +1,9 @@
 {
   "name": "mcpize",
-  "description": "MCPize Suite — from idea to published MCP server. Discover ideas (/mcpize:idea), build production-ready servers (/mcpize:build), publish to marketplace (/mcpize:publish).",
+  "description": "Plan, build, test and publish MCP servers with MCPize, including Poll and ChatGPT Webhooks.",
   "author": {
     "name": "MCPize",
     "email": "hello@mcpize.com"
-  }
+  },
+  "version": "1.1.0"
 }

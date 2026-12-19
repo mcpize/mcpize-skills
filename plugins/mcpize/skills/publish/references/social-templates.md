@@ -1,14 +1,6 @@
 # Social Media Post Templates
 
-Use these templates when generating go-to-market content in Step 4. Replace `{placeholders}` with actual values.
-
-**IMPORTANT — viral-pattern rules (backed by 2025 X algorithm research):**
-- Retweets count 20x, replies 13.5x, bookmarks 10x, likes 1x. **External links cost -30 to -50% reach.**
-- Therefore: **link goes in REPLY, not in main tweet**
-- Casual cali-dev tone: lowercase, self-deprecating, specific numbers, short sentences
-- 1-2 functional emojis MAX (no rocket/fire walls, no 🚀, no 🧵 thread bait)
-- Hook formulas: vulnerability/confession, contrarian declaration, bold specific numbers, pattern interrupt
-- NO corporate openers ("Excited to share!", "Just launched!", "🚀 Introducing...")
+Use these examples for drafts. Replace placeholders with verified facts, respect channel rules and keep private links, user data and credentials out of posts. Do not invent first-person anecdotes or results. Send only to audiences the user authorized.
 
 ---
 
@@ -155,7 +147,7 @@ just shipped {server_name}, an MCP server that {expanded_description}.
 
 **how to try it:**
 \```
-npx -y mcpize connect @{username}/{slug} --client claude
+npx mcpize install {slug} --client claude-code
 \```
 
 or check it on MCPize: https://mcpize.com/mcp/{slug}
@@ -221,7 +213,7 @@ pricing: {free/paid}
 
 quick install:
 \```
-npx -y mcpize connect @{username}/{slug} --client claude
+npx mcpize install {slug} --client claude-code
 \```
 
 https://mcpize.com/mcp/{slug}
@@ -243,27 +235,12 @@ would love any feedback 🙏
 ## Connect via MCPize
 
 \```bash
-npx -y mcpize connect @{username}/{slug} --client claude
+npx mcpize install {slug} --client claude-code
 \```
 
 Or visit: https://mcpize.com/mcp/{slug}
 ```
 
-### Per-client install commands
-```
-Claude:    claude mcp add --transport http {server_name} {endpoint_url}
-Cursor:    cursor mcp add {server_name} {endpoint_url}
-Windsurf:  windsurf mcp add {server_name} {endpoint_url}
-Cline:     cline mcp add {server_name} {endpoint_url}
-```
+### Other clients
 
-### JSON Config
-```json
-{
-  "mcpServers": {
-    "{server_name}": {
-      "url": "{endpoint_url}"
-    }
-  }
-}
-```
+Use `npx mcpize install {slug} --client codex` or replace the client ID with `cursor`, `vscode` or `claude-desktop`. Follow the printed manual steps where applicable. For ChatGPT use the Gateway URL and OAuth in the [setup guide](https://mcpize.com/docs/mcp-events).
